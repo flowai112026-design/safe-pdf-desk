@@ -6,6 +6,7 @@ export const site = {
 };
 
 export const tools = [
+  { title: "Edit PDF", path: "/edit-pdf", description: "Add text, marks, and annotations to a PDF.", icon: "FilePenLine" },
   { title: "Compress PDF", path: "/compress-pdf", description: "Shrink PDF size while keeping pages clear.", icon: "FileDown" },
   { title: "Merge PDF", path: "/merge-pdf", description: "Combine multiple documents in your chosen order.", icon: "Files" },
   { title: "Split PDF", path: "/split-pdf", description: "Separate pages into smaller PDF files.", icon: "Scissors" },
@@ -19,6 +20,7 @@ export const tools = [
 ];
 
 export const toolContent: Record<string, { title: string; seoTitle: string; meta: string; h1: string; subtitle: string }> = {
+  "/edit-pdf": { title: "Edit PDF", seoTitle: "Free PDF Editor Online — Edit PDF Text, Whiteout & Annotate | SafePDFDesk", meta: "Use this free online PDF editor to edit PDF free in your browser. Add text, whiteout typos, draw, highlight, and annotate privately with no uploads.", h1: "Free Online PDF Editor", subtitle: "Edit PDF text and pages free in your browser. Add text, whiteout mistakes, place marks, highlight, and annotate without uploading your document." },
   "/compress-pdf": { title: "Compress PDF", seoTitle: "Compress PDF Online Free | SafePDFDesk", meta: "Compress PDF online free in your browser. Choose a quality level, compare file sizes, and keep your document private with no upload required.", h1: "Compress PDF", subtitle: "Make a PDF smaller without sending it anywhere." },
   "/merge-pdf": { title: "Merge PDF", seoTitle: "Merge PDF Online Free | SafePDFDesk", meta: "Merge PDF files online free and locally in your browser. Arrange documents, combine pages, and download one PDF without uploading files.", h1: "Merge PDF files", subtitle: "Bring documents together in the order you choose. Private, simple, and right in your browser." },
   "/split-pdf": { title: "Split PDF", seoTitle: "Split PDF Online Free | SafePDFDesk", meta: "Split PDF pages online free in your browser. Extract a page range or download individual pages as a ZIP without uploading your file.", h1: "Split PDF", subtitle: "Separate a PDF into the pages you need." },
