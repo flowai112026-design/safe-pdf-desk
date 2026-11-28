@@ -1,6 +1,11 @@
 User-agent: Googlebot
 Allow: /
 
+User-agent: Googlebot-Image
+Allow: /favicon.png
+Allow: /favicon.ico
+Allow: /apple-touch-icon.png
+
 User-agent: Bingbot
 Allow: /
 
