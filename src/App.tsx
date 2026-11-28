@@ -2,26 +2,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Index from "./pages/Index";
+import MergePdf from "./pages/MergePdf";
+import ToolPage from "./pages/ToolPage";
+import InfoPage from "./pages/InfoPage";
 import NotFound from "./pages/NotFound";
-
-const queryClient = new QueryClient();
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
-
+import { tools } from "@/config/site";
+const queryClient=new QueryClient();
+const App=()=> <QueryClientProvider client={queryClient}><TooltipProvider><Toaster/><Sonner/><BrowserRouter><Routes><Route path="/" element={<Index/>}/><Route path="/merge-pdf" element={<MergePdf/>}/>{tools.filter(t=>t.path!=="/merge-pdf").map(t=><Route key={t.path} path={t.path} element={<ToolPage path={t.path}/>}/>)}<Route path="/privacy-policy" element={<InfoPage kind="privacy"/>}/><Route path="/terms" element={<InfoPage kind="terms"/>}/><Route path="/about" element={<InfoPage kind="about"/>}/><Route path="/contact" element={<InfoPage kind="contact"/>}/><Route path="*" element={<NotFound/>}/></Routes></BrowserRouter></TooltipProvider></QueryClientProvider>;
 export default App;
