@@ -5,7 +5,7 @@ import { site, tools } from "@/config/site";
 export function Header() {
   return <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
     <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 lg:px-8">
-      <Link to="/" className="flex items-center gap-2.5 font-bold tracking-tight text-slate-900"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white"><FileText size={20}/></span><span className="text-lg">SafePDF<span className="text-blue-600">Desk</span></span></Link>
+      <Link to="/" aria-label="SafePDFDesk home" className="flex items-center gap-2.5 font-bold tracking-tight text-slate-900"><img src="/favicon.svg" alt="" className="h-9 w-9 rounded-xl"/><span className="text-lg">SafePDF<span className="text-blue-600">Desk</span></span></Link>
       <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
         <div className="group relative"><button className="flex items-center gap-1 py-5 hover:text-blue-700">All PDF Tools <ChevronDown size={15}/></button><div className="invisible absolute left-0 top-full grid w-[430px] grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-3 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">{tools.map(t=><Link key={t.path} className="rounded-lg px-3 py-2.5 text-slate-700 hover:bg-blue-50 hover:text-blue-700" to={t.path}>{t.title}</Link>)}</div></div>
         <Link to="/guides" className="hover:text-blue-700">Guides</Link><Link to="/about" className="hover:text-blue-700">About</Link><Link to="/contact" className="hover:text-blue-700">Contact</Link>
