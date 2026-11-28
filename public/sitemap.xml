@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://safepdfdesk.com/</loc><priority>1.0</priority></url>
   <url><loc>https://safepdfdesk.com/compress-pdf</loc><priority>0.9</priority></url>
@@ -11,6 +11,12 @@
   <url><loc>https://safepdfdesk.com/add-page-numbers-pdf</loc><priority>0.9</priority></url>
   <url><loc>https://safepdfdesk.com/watermark-pdf</loc><priority>0.9</priority></url>
   <url><loc>https://safepdfdesk.com/sign-pdf</loc><priority>0.9</priority></url>
+  <url><loc>https://safepdfdesk.com/guides/</loc><priority>0.8</priority></url>
+  <url><loc>https://safepdfdesk.com/guides/how-to-compress-pdf-without-losing-quality</loc><priority>0.7</priority></url>
+  <url><loc>https://safepdfdesk.com/guides/how-to-merge-pdfs-safely-offline</loc><priority>0.7</priority></url>
+  <url><loc>https://safepdfdesk.com/guides/pdf-vs-jpg-when-to-convert</loc><priority>0.7</priority></url>
+  <url><loc>https://safepdfdesk.com/guides/how-to-sign-a-pdf-online-free</loc><priority>0.7</priority></url>
+  <url><loc>https://safepdfdesk.com/guides/how-to-organize-split-rotate-scanned-pdfs</loc><priority>0.7</priority></url>
   <url><loc>https://safepdfdesk.com/privacy-policy</loc><priority>0.5</priority></url>
   <url><loc>https://safepdfdesk.com/terms</loc><priority>0.5</priority></url>
   <url><loc>https://safepdfdesk.com/about</loc><priority>0.5</priority></url>
