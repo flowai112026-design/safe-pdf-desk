@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { Check, Download, Highlighter, ImagePlus, LoaderCircle, MousePointer2, Move, Pen, RotateCcw, Square, Trash2, Type, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -8,7 +8,8 @@ import { toolContent } from "@/config/site";
 import { pdfjsLib } from "@/lib/pdfjs";
 
 type Point = { x: number; y: number };
-type Mark = { id: string; page: number; kind: string; x: number; y: number; w: number; h: number; text?: string; color?: string; size?: number; opacity?: number; points?: Point[]; data?: string };
+type PdfFont = "Helvetica" | "TimesRoman" | "Courier";
+type Mark = { id: string; page: number; kind: string; x: number; y: number; w: number; h: number; text?: string; color?: string; size?: number; font?: PdfFont; opacity?: number; points?: Point[]; data?: string };
 type Gesture = { type: "create" | "move" | "resize"; id: string; origin: Point; bounds: DOMRect; initial?: Pick<Mark, "x" | "y" | "w" | "h">; edge?: string };
 const resizeHandles: Record<string, string> = {
   nw: "left-0 top-0 cursor-nwse-resize", n: "left-1/2 top-0 -translate-x-1/2 cursor-ns-resize", ne: "right-0 top-0 cursor-nesw-resize",
@@ -34,6 +35,7 @@ const faqs = [
 ];
 const pdfData = async (file: File) => new Uint8Array((await file.arrayBuffer()).slice(0));
 const colorValue = (hex: string) => rgb(parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255);
+const safeWinAnsiText = (value: string) => value.replace(/[^\x20-\x7E\n\r\t]/g, "?");
 
 export default function EditPdf() {
   const data = toolContent["/edit-pdf"];
@@ -44,11 +46,13 @@ export default function EditPdf() {
   const [undo, setUndo] = useState<Mark[][]>([]);
   const [tool, setTool] = useState("select");
   const [selected, setSelected] = useState("");
+  const [editingTextId, setEditingTextId] = useState("");
   const [text, setText] = useState("New text");
   const [auto, setAuto] = useState(true);
-  const [size, setSize] = useState(11);
+  const [size, setSize] = useState(14);
+  const [font, setFont] = useState<PdfFont>("Helvetica");
   const [matched, setMatched] = useState("");
-  const [color, setColor] = useState("#1d4ed8");
+  const [color, setColor] = useState("#111827");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [zoom, setZoom] = useState(1);
@@ -56,8 +60,13 @@ export default function EditPdf() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
+  const textInput = useRef<HTMLTextAreaElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const drawing = useRef(false);
+
+  useEffect(() => {
+    if (editingTextId) textInput.current?.focus();
+  }, [editingTextId]);
 
   useEffect(() => {
     document.title = data.seoTitle;
@@ -128,6 +137,42 @@ export default function EditPdf() {
     gesture.current = { type: "resize", id: mark.id, edge, origin: position(event), bounds: canvas.current!.getBoundingClientRect(), initial: { x: mark.x, y: mark.y, w: mark.w, h: mark.h } };
     stage.current?.setPointerCapture(event.pointerId);
   };
+  const updateMark = (id: string, updates: Partial<Mark>) => setMarks(current => current.map(mark => mark.id === id ? { ...mark, ...updates } : mark));
+  const matchTextStyle = async (id: string, point: Point) => {
+    try {
+      if (!file || !canvas.current) throw new Error("Canvas is not ready");
+      const pdf = await pdfjsLib.getDocument({ data: await pdfData(file) }).promise;
+      const pdfPage = await pdf.getPage(page);
+      const content = await pdfPage.getTextContent();
+      const viewport = pdfPage.getViewport({ scale: 1.25 * zoom });
+      const clickX = point.x * viewport.width;
+      const clickY = point.y * viewport.height;
+      const nearby = content.items.filter((item): item is typeof item & { str: string; transform: number[]; fontName: string } => "str" in item && "transform" in item && !!item.str.trim()).sort((a, b) => {
+        const ax = a.transform[4] * 1.25 * zoom, ay = viewport.height - a.transform[5] * 1.25 * zoom;
+        const bx = b.transform[4] * 1.25 * zoom, by = viewport.height - b.transform[5] * 1.25 * zoom;
+        return Math.hypot(ax - clickX, ay - clickY) - Math.hypot(bx - clickX, by - clickY);
+      })[0];
+      if (!nearby || Math.hypot(nearby.transform[4] * 1.25 * zoom - clickX, viewport.height - nearby.transform[5] * 1.25 * zoom - clickY) > 80) throw new Error("No nearby text");
+      let matchedFont: PdfFont = "Helvetica", matchedSize = 14;
+      if (nearby) {
+        const family = nearby.fontName.toLowerCase();
+        matchedFont = family.includes("mono") || family.includes("courier") ? "Courier" : family.includes("serif") || family.includes("times") ? "TimesRoman" : "Helvetica";
+        matchedSize = Math.max(7, Math.min(48, Math.round(Math.abs(nearby.transform[3]) || 14)));
+      }
+      const ctx = canvas.current.getContext("2d", { willReadFrequently: true });
+      const px = Math.min(canvas.current.width - 1, Math.max(0, Math.round(point.x * canvas.current.width)));
+      const py = Math.min(canvas.current.height - 1, Math.max(0, Math.round(point.y * canvas.current.height)));
+      const pixel = ctx?.getImageData(px, py, 1, 1).data;
+      const matchedColor = pixel && pixel[3] > 0 ? `#${[pixel[0], pixel[1], pixel[2]].map(value => value.toString(16).padStart(2, "0")).join("")}` : "#111827";
+      setFont(matchedFont); setSize(matchedSize); setColor(matchedColor);
+      updateMark(id, { font: matchedFont, size: matchedSize, color: matchedColor });
+      setMatched(`Matched: ${matchedFont} â€¢ ${matchedSize}pt`);
+    } catch {
+      setFont("Helvetica"); setSize(14); setColor("#111827");
+      updateMark(id, { font: "Helvetica", size: 14, color: "#111827" });
+      setMatched("Matched: Helvetica â€¢ 14pt");
+    }
+  };
   const pointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!file || !canvas.current) return;
     const point = position(event);
@@ -146,16 +191,10 @@ export default function EditPdf() {
       return;
     }
     if (tool === "text") {
-      if (auto) pdfData(file).then(data => pdfjsLib.getDocument({ data }).promise).then(doc => doc.getPage(page)).then(pdfPage => pdfPage.getTextContent()).then(content => {
-        const item = content.items.find(candidate => "str" in candidate && candidate.str.trim());
-        if (item && "transform" in item) {
-          const pointSize = Math.round(Math.abs(item.transform[3]) || 11);
-          setSize(pointSize);
-          const face = item.fontName.toLowerCase();
-          setMatched(`Matched: ${face.includes("serif") ? "Times Roman" : face.includes("mono") ? "Courier" : "Helvetica"} • ${pointSize}pt`);
-        }
-      }).catch(() => {});
-      add("text", point, { text, size });
+      setFont("Helvetica"); setSize(14); setColor("#111827"); setMatched("");
+      const id = add("text", point, { text: "", size: 14, font: "Helvetica", color: "#111827", w: .28, h: .06 });
+      setEditingTextId(id);
+      if (auto) void matchTextStyle(id, point);
     } else if (tool === "check" || tool === "cross") add(tool, point);
     else if (tool === "image") imageInput.current?.click();
     else if (tool === "highlight" || tool === "pen") {
@@ -206,14 +245,15 @@ export default function EditPdf() {
     if (!file) return;
     setBusy(true); setError("");
     try {
-      const doc = await PDFDocument.load(await file.arrayBuffer()), pdfPages = doc.getPages(), font = await doc.embedFont(StandardFonts.Helvetica);
+      const doc = await PDFDocument.load(await file.arrayBuffer()), pdfPages = doc.getPages();
+      const fonts = { Helvetica: await doc.embedFont(StandardFonts.Helvetica), TimesRoman: await doc.embedFont(StandardFonts.TimesRoman), Courier: await doc.embedFont(StandardFonts.Courier) };
       for (const mark of marks) {
         const target = pdfPages[mark.page - 1], { width, height } = target.getSize();
-        const x = mark.x * width, y = height - (mark.y + mark.h) * height, w = mark.w * width, h = mark.h * height, ink = colorValue(mark.color || "#1d4ed8");
-        if (mark.kind === "white" || mark.kind === "black") target.drawRectangle({ x, y, width: w || width * .18, height: h || height * .05, color: mark.kind === "white" ? rgb(1, 1, 1) : rgb(0, 0, 0) });
-        else if (mark.kind === "text") target.drawText(mark.text || "", { x, y: y + (mark.size || 11), size: (mark.size || 11) / 1.25, font, color: ink });
-        else if (mark.kind === "check" || mark.kind === "cross") target.drawText(mark.kind === "check" ? "✓" : "×", { x, y, size: Math.max(18, w), font, color: ink });
-        else if (mark.kind === "image" && mark.data) { const image = mark.data.includes("png") ? await doc.embedPng(mark.data) : await doc.embedJpg(mark.data); target.drawImage(image, { x, y, width: w, height: h }); }
+        const x = mark.x * width, y = height - mark.y * height - (mark.size || 14), w = mark.w * width, h = mark.h * height, ink = colorValue(mark.color || "#1d4ed8");
+        if (mark.kind === "white" || mark.kind === "black") target.drawRectangle({ x, y: height - (mark.y + mark.h) * height, width: w || width * .18, height: h || height * .05, color: mark.kind === "white" ? rgb(1, 1, 1) : rgb(0, 0, 0) });
+        else if (mark.kind === "text") { const sz = mark.size || 14; safeWinAnsiText(mark.text || "").split(/\r?\n/).forEach((line, idx) => target.drawText(line, { x, y: y - idx * (sz * 1.25), size: sz, font: fonts[mark.font || "Helvetica"], color: ink })); }
+        else if (mark.kind === "check" || mark.kind === "cross") target.drawText(mark.kind === "check" ? "âœ“" : "Ã—", { x, y, size: Math.max(18, w), font: fonts.Helvetica, color: ink });
+        else if (mark.kind === "image" && mark.data) { const image = mark.data.includes("png") ? await doc.embedPng(mark.data) : await doc.embedJpg(mark.data); target.drawImage(image, { x, y: height - (mark.y + mark.h) * height, width: w, height: h }); }
         else if ((mark.kind === "pen" || mark.kind === "highlight") && mark.points) for (let i = 1; i < mark.points.length; i++) target.drawLine({ start: { x: mark.points[i - 1].x * width, y: height - mark.points[i - 1].y * height }, end: { x: mark.points[i].x * width, y: height - mark.points[i].y * height }, thickness: (mark.size || 4) / 1.25, color: ink, opacity: mark.opacity ?? 1 });
       }
       const url = URL.createObjectURL(new Blob([await doc.save()], { type: "application/pdf" })), anchor = document.createElement("a");
@@ -222,15 +262,23 @@ export default function EditPdf() {
     finally { setBusy(false); }
   };
   const deleteMark = (id: string) => { setUndo(history => [...history, marks]); setMarks(all => all.filter(mark => mark.id !== id)); setSelected(""); };
+  const finishTextEditing = (id: string, value: string) => {
+    updateMark(id, { text: value });
+    if (!value.trim()) deleteMark(id);
+    setEditingTextId("");
+  };
 
   return <ToolLayout title={data.title} seoTitle={data.seoTitle} metaDescription={data.meta} h1={data.h1} subtitle={data.subtitle} guideSections={guide} faqs={faqs}>
     <div className="space-y-4">
       {!file ? <div className="max-w-2xl"><FileDropzone files={[]} onFilesChange={next => { const chosen = next[0]; if (!chosen) return; setFile(chosen); setMarks([]); setUndo([]); setPage(1); setError(""); pdfData(chosen).then(data => pdfjsLib.getDocument({ data }).promise).then(doc => setPages(doc.numPages)).catch(() => setError("Could not open this PDF. Choose a valid, unlocked PDF.")); }} multiple={false}/></div> : <>
-        <div className="flex justify-between text-sm"><span className="font-semibold text-slate-700">{file.name} · {pages} pages</span><button onClick={() => { setFile(null); setMarks([]); setPages(0); }} className="rounded-lg border px-3 py-1.5">Choose another PDF</button></div>
+        <div className="flex justify-between text-sm"><span className="font-semibold text-slate-700">{file.name} Â· {pages} pages</span><button onClick={() => { setFile(null); setMarks([]); setPages(0); }} className="rounded-lg border px-3 py-1.5">Choose another PDF</button></div>
         <div className="flex flex-wrap items-center gap-1 rounded-xl border bg-slate-50 p-2">{toolButtons.map(([id, label, Icon]) => <button key={id} onClick={() => setTool(id)} className={`inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs ${tool === id ? "bg-blue-600 text-white" : "hover:bg-white"}`}><Icon size={14}/>{label}</button>)}<button onClick={() => selected && deleteMark(selected)} disabled={!selected} className="px-2 text-xs text-red-600">Delete</button><button onClick={() => { setMarks(undo.at(-1) || []); setUndo(history => history.slice(0, -1)); }} disabled={!undo.length} className="rounded p-2 disabled:opacity-30"><RotateCcw size={14}/></button><button onClick={() => setZoom(.75)} className="px-2 text-xs">Fit Width</button>{[.75, 1, 1.25, 1.5, 1.75, 2].map(value => <button key={value} onClick={() => setZoom(value)} className={`rounded px-2 text-xs ${zoom === value ? "bg-blue-100 text-blue-700" : ""}`}>{value * 100}%</button>)}<button onClick={save} disabled={busy} className="ml-auto inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white disabled:bg-slate-300">{busy ? <LoaderCircle className="animate-spin" size={15}/> : <Download size={15}/>}Save & Download PDF</button></div>
-        {tool === "text" && <div className="flex flex-wrap items-center gap-3 rounded-lg bg-blue-50 p-3 text-sm"><input value={text} onChange={event => setText(event.target.value)} className="rounded border px-2 py-1"/><label className="flex items-center gap-2"><input type="checkbox" checked={auto} onChange={event => setAuto(event.target.checked)}/>Auto-Match Font & Size</label><label>Size <input type="number" value={size} onChange={event => setSize(+event.target.value)} className="w-14 rounded border px-1"/></label><input type="color" value={color} onChange={event => setColor(event.target.value)}/>{matched && <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold">{matched}</span>}</div>}
+        {(tool === "text" || marks.some(m => m.id === selected && m.kind === "text")) && <div className="flex flex-wrap items-center gap-3 rounded-lg bg-blue-50 p-3 text-sm"><span className="text-xs font-medium text-blue-800">Click anywhere on the page to type (double-click text to edit)</span><label className="flex items-center gap-2"><input type="checkbox" checked={auto} onChange={event => setAuto(event.target.checked)}/>Auto-Match Font & Size</label><label>Font <select value={font} onChange={event => { const v = event.target.value as PdfFont; setFont(v); if (selected) updateMark(selected, { font: v }); }} className="rounded border px-2 py-1"><option value="Helvetica">Helvetica</option><option value="TimesRoman">Times Roman</option><option value="Courier">Courier</option></select></label><label>Size <input type="number" min={6} max={96} value={size} onChange={event => { const v = Math.max(6, +event.target.value || 14); setSize(v); if (selected) updateMark(selected, { size: v }); }} className="w-16 rounded border px-1"/></label><input type="color" value={color} onChange={event => { const v = event.target.value; setColor(v); if (selected) updateMark(selected, { color: v }); }}/>{matched && <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold">{matched}</span>}</div>}
         {(tool === "pen" || tool === "highlight") && <label className="text-sm">Pen color and highlight color <input type="color" value={color} onChange={event => setColor(event.target.value)}/></label>}
-        <div className="flex min-h-[460px] overflow-hidden rounded-xl border bg-slate-100"><aside className="w-24 shrink-0 space-y-2 overflow-auto border-r bg-white p-2">{Array.from({ length: pages }, (_, index) => <Thumbnail key={index} file={file} n={index + 1} active={page === index + 1} onClick={() => setPage(index + 1)}/>)}</aside><div className="flex-1 overflow-auto p-4"><div ref={stage} className="relative mx-auto w-fit touch-none shadow-lg" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={finishGesture} onPointerCancel={finishGesture}><canvas ref={canvas} className="block h-auto bg-white"/><svg viewBox={`0 0 ${renderWidth} ${canvas.current?.height || renderWidth}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">{marks.filter(mark => mark.page === page && (mark.kind === "pen" || mark.kind === "highlight")).map(mark => <polyline key={mark.id} points={(mark.points || []).map(point => `${point.x * renderWidth},${point.y * (canvas.current?.height || renderWidth)}`).join(" ")} fill="none" stroke={mark.kind === "highlight" ? "#facc15" : mark.color} strokeOpacity={mark.opacity} strokeWidth={mark.size} strokeLinecap="round" strokeLinejoin="round"/>)}</svg><div className="pointer-events-none absolute inset-0">{marks.filter(mark => mark.page === page && mark.kind !== "pen" && mark.kind !== "highlight").map(mark => <div key={mark.id} data-mark-id={mark.id} onPointerDown={event => { event.stopPropagation(); const hit = position(event); const bounds = canvas.current!.getBoundingClientRect(); gesture.current = { type: "move", id: mark.id, origin: hit, bounds, initial: { x: mark.x, y: mark.y, w: mark.w, h: mark.h } }; setSelected(mark.id); stage.current?.setPointerCapture(event.pointerId); }} className={`pointer-events-auto absolute cursor-grab touch-none active:cursor-grabbing ${selected === mark.id ? "ring-2 ring-blue-500" : ""}`} style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%`, width: `${Math.max(mark.w * 100, 4)}%`, height: `${Math.max(mark.h * 100, 3)}%`, background: mark.kind === "white" ? "#fff" : mark.kind === "black" ? "#000" : undefined, color: mark.color, fontSize: `${mark.size || 22}px` }}>{selected === mark.id && <div className="pointer-events-auto absolute -top-9 left-0 z-20 flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-900 px-2 py-1 text-white shadow-lg"><span className="inline-flex items-center gap-1 px-1 text-[10px]"><Move size={11}/>Move</span><button type="button" aria-label="Delete selected annotation" onPointerDown={event => event.stopPropagation()} onClick={() => deleteMark(mark.id)} className="rounded-full p-1 hover:bg-slate-700"><Trash2 size={12}/></button></div>}{mark.kind === "text" ? mark.text : mark.kind === "check" ? "✓" : mark.kind === "cross" ? "×" : mark.kind === "image" && mark.data ? <img src={mark.data} className="h-full w-full object-contain"/> : null}{selected === mark.id && Object.entries(resizeHandles).map(([edge, classes]) => <button key={edge} type="button" aria-label={`Resize ${edge}`} onPointerDown={event => beginResize(event, mark, edge)} className={`absolute z-10 h-2.5 w-2.5 rounded-full border border-white bg-blue-600 ${classes}`}/>)}</div>)}</div></div></div></div>
+        <div className="flex min-h-[460px] overflow-hidden rounded-xl border bg-slate-100"><aside className="w-24 shrink-0 space-y-2 overflow-auto border-r bg-white p-2">{Array.from({ length: pages }, (_, index) => <Thumbnail key={index} file={file} n={index + 1} active={page === index + 1} onClick={() => setPage(index + 1)}/>)}</aside><div className="flex-1 overflow-auto p-4"><div ref={stage} className="relative mx-auto w-fit touch-none shadow-lg" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={finishGesture} onPointerCancel={finishGesture}><canvas ref={canvas} className="block h-auto bg-white"/><svg viewBox={`0 0 ${renderWidth} ${canvas.current?.height || renderWidth}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">{marks.filter(mark => mark.page === page && (mark.kind === "pen" || mark.kind === "highlight")).map(mark => <polyline key={mark.id} points={(mark.points || []).map(point => `${point.x * renderWidth},${point.y * (canvas.current?.height || renderWidth)}`).join(" ")} fill="none" stroke={mark.kind === "highlight" ? "#facc15" : mark.color} strokeOpacity={mark.opacity} strokeWidth={mark.size} strokeLinecap="round" strokeLinejoin="round"/>)}</svg><div className="pointer-events-none absolute inset-0">{marks.filter(mark => mark.page === page && mark.kind !== "pen" && mark.kind !== "highlight").map(mark => <div key={mark.id} data-mark-id={mark.id} onPointerDown={event => {
+          if (mark.kind === "text" && editingTextId === mark.id) { event.stopPropagation(); return; }
+          event.stopPropagation(); const hit = position(event); const bounds = canvas.current!.getBoundingClientRect(); gesture.current = { type: "move", id: mark.id, origin: hit, bounds, initial: { x: mark.x, y: mark.y, w: mark.w, h: mark.h } }; setSelected(mark.id); stage.current?.setPointerCapture(event.pointerId);
+        }} className={`pointer-events-auto absolute cursor-grab touch-none active:cursor-grabbing ${selected === mark.id ? "ring-2 ring-blue-500" : ""}`} style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%`, width: `${Math.max(mark.w * 100, 4)}%`, height: `${Math.max(mark.h * 100, 3)}%`, background: mark.kind === "white" ? "#fff" : mark.kind === "black" ? "#000" : undefined, color: mark.color, fontSize: `${mark.size || 22}px` }}>{selected === mark.id && mark.kind !== "text" && <div className="pointer-events-auto absolute -top-9 left-0 z-20 flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-900 px-2 py-1 text-white shadow-lg"><span className="inline-flex items-center gap-1 px-1 text-[10px]"><Move size={11}/>Move</span><button type="button" aria-label="Delete selected annotation" onPointerDown={event => event.stopPropagation()} onClick={() => deleteMark(mark.id)} className="rounded-full p-1 hover:bg-slate-700"><Trash2 size={12}/></button></div>}{mark.kind === "text" && editingTextId === mark.id ? <textarea ref={textInput} value={mark.text || ""} placeholder="Type here" onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()} onChange={event => updateMark(mark.id, { text: event.target.value })} onBlur={event => finishTextEditing(mark.id, event.currentTarget.value)} className="h-full min-h-[34px] w-full min-w-[120px] resize overflow-hidden border border-blue-400 bg-white/95 p-1 text-sm leading-tight text-slate-900 shadow-sm outline-none focus:ring-2 focus:ring-blue-300" style={{ fontFamily: mark.font === "TimesRoman" ? "serif" : mark.font === "Courier" ? "monospace" : "sans-serif", fontSize: `${mark.size || 14}px`, color: mark.color || "#111827" }}/> : mark.kind === "text" ? <div onDoubleClick={e => { e.stopPropagation(); setEditingTextId(mark.id); }} className="h-full w-full whitespace-pre-wrap break-words leading-tight">{mark.text}</div> : mark.kind === "check" ? "âœ“" : mark.kind === "cross" ? "Ã—" : mark.kind === "image" && mark.data ? <img src={mark.data} className="h-full w-full object-contain"/> : null}{selected === mark.id && Object.entries(resizeHandles).map(([edge, classes]) => <button key={edge} type="button" aria-label={`Resize ${edge}`} onPointerDown={event => beginResize(event, mark, edge)} className={`absolute z-10 h-2.5 w-2.5 rounded-full border border-white bg-blue-600 ${classes}`}/>)}</div>)}</div></div></div></div>
       </>}
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <input ref={imageInput} type="file" accept="image/png,image/jpeg" className="hidden" onChange={event => { const chosen = event.target.files?.[0]; if (!chosen) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === "string") add("image", { x: .3, y: .3 }, { w: .25, h: .16, data: reader.result }); }; reader.readAsDataURL(chosen); event.currentTarget.value = ""; }}/>
@@ -243,3 +291,4 @@ function Thumbnail({ file, n, active, onClick }: { file: File; n: number; active
   useEffect(() => { let live = true; let task: { cancel: () => void; promise: Promise<unknown> } | undefined; pdfData(file).then(data => pdfjsLib.getDocument({ data }).promise).then(doc => doc.getPage(n)).then(pdfPage => { if (!live || !ref.current) return; const viewport = pdfPage.getViewport({ scale: .2 }), thumbCanvas = ref.current; thumbCanvas.width = viewport.width; thumbCanvas.height = viewport.height; task = pdfPage.render({ canvas: thumbCanvas, canvasContext: thumbCanvas.getContext("2d")!, viewport }); return task.promise.then(() => { if (live) setReady(true); }); }).catch(err => { if (live) console.error("PDF thumbnail render failed:", err); }); return () => { live = false; task?.cancel(); }; }, [file, n]);
   return <button type="button" onClick={onClick} className={`block w-full rounded border p-1 ${active ? "border-blue-500 bg-blue-50" : "border-slate-200"}`}>{!ready && <span className="block h-20 animate-pulse bg-slate-100"/>}<canvas ref={ref} className={`mx-auto max-h-24 ${ready ? "" : "hidden"}`}/><span className="text-[10px]">{n}</span></button>;
 }
+
