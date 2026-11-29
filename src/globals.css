@@ -55,3 +55,5 @@ html.dark-mode select { background-color: #1e293b; color: #f1f5f9; border-color:
 html.dark-mode .hover\:bg-blue-50:hover { background-color: #1e3a8a; }
 html.dark-mode .hover\:bg-slate-50:hover,
 html.dark-mode .hover\:bg-slate-100:hover { background-color: #334155; }
+
+.relative.mx-auto.w-fit.shadow-lg { touch-action: none; }
