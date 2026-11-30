@@ -14,9 +14,9 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
         <div className="flex shrink-0 items-center gap-4">
-          <Link to="/" aria-label="SafePDFDesk home" className="flex items-center gap-2.5 font-bold tracking-tight text-slate-900">
-            <img src="/favicon.svg" alt="" className="h-9 w-9 rounded-xl" />
-            <span className="text-lg">SafePDF<span className="text-blue-600">Desk</span></span>
+          <Link to="/" aria-label="SafePDFDesk home" className="flex items-center gap-2.5 font-extrabold tracking-tight text-slate-900">
+            <img src="/favicon.svg?v=20261130" alt="" className="h-9 w-9 rounded-xl" />
+            <span className="text-lg">SAFE <span className="text-blue-600">PDF</span> DESK</span>
           </Link>
           <a href="https://pdfeditor.safepdfdesk.com/" className="hidden rounded-full bg-blue-50 px-3.5 py-2 text-sm font-bold text-blue-700 hover:bg-blue-100 sm:inline-flex">
             Edit PDF

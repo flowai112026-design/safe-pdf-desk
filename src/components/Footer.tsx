@@ -8,8 +8,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
         <div className="grid gap-10 md:grid-cols-[1.2fr_2fr]">
           <div>
-            <Link to="/" className="text-lg font-bold text-slate-900">
-              SafePDF<span className="text-blue-600">Desk</span>
+            <Link to="/" className="text-lg font-extrabold text-slate-900">
+              SAFE <span className="text-blue-600">PDF</span> DESK
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-6 text-slate-600">
               {site.promise} Useful PDF tools, designed around your privacy.
