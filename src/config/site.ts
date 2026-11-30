@@ -1,4 +1,4 @@
-export const site = {
+﻿export const site = {
   name: "SafePDFDesk",
   domain: "SafePDFDesk.com",
   email: "support@safepdfdesk.com",
@@ -20,7 +20,7 @@ export const tools = [
 ];
 
 export const toolContent: Record<string, { title: string; seoTitle: string; meta: string; h1: string; subtitle: string }> = {
-  "/edit-pdf": { title: "Edit PDF", seoTitle: "Free PDF Editor Online — Edit PDF Text, Whiteout & Annotate | SafePDFDesk", meta: "Use this free online PDF editor to edit PDF free in your browser. Add text, whiteout typos, draw, highlight, and annotate privately with no uploads.", h1: "Free Online PDF Editor", subtitle: "Edit PDF text and pages free in your browser. Add text, whiteout mistakes, place marks, highlight, and annotate without uploading your document." },
+  "/edit-pdf": { title: "Edit PDF", seoTitle: "Free PDF Editor Online â€” Edit PDF Text, Whiteout & Annotate | SafePDFDesk", meta: "Use this free online PDF editor to edit PDF free in your browser. Add text, whiteout typos, draw, highlight, and annotate privately with no uploads.", h1: "Free Online PDF Editor", subtitle: "Edit PDF text and pages free in your browser. Add text, whiteout mistakes, place marks, highlight, and annotate without uploading your document." },
   "/compress-pdf": { title: "Compress PDF", seoTitle: "Compress PDF Online Free | SafePDFDesk", meta: "Compress PDF online free in your browser. Choose a quality level, compare file sizes, and keep your document private with no upload required.", h1: "Compress PDF", subtitle: "Make a PDF smaller without sending it anywhere." },
   "/merge-pdf": { title: "Merge PDF", seoTitle: "Merge PDF Online Free | SafePDFDesk", meta: "Merge PDF files online free and locally in your browser. Arrange documents, combine pages, and download one PDF without uploading files.", h1: "Merge PDF files", subtitle: "Bring documents together in the order you choose. Private, simple, and right in your browser." },
   "/split-pdf": { title: "Split PDF", seoTitle: "Split PDF Online Free | SafePDFDesk", meta: "Split PDF pages online free in your browser. Extract a page range or download individual pages as a ZIP without uploading your file.", h1: "Split PDF", subtitle: "Separate a PDF into the pages you need." },
@@ -32,3 +32,4 @@ export const toolContent: Record<string, { title: string; seoTitle: string; meta
   "/watermark-pdf": { title: "Watermark PDF", seoTitle: "Watermark PDF Online Free | SafePDFDesk", meta: "Add a custom text watermark to PDF pages online free. Set opacity and angle, with processing that stays in your browser.", h1: "Watermark PDF", subtitle: "Label your document with a watermark, privately." },
   "/sign-pdf": { title: "Sign PDF", seoTitle: "Sign PDF Online Free | SafePDFDesk", meta: "Sign a PDF online free by drawing or typing your signature. Choose its page and position; your document is processed locally.", h1: "Sign PDF", subtitle: "Add a signature to a PDF on your own device." },
 };
+
