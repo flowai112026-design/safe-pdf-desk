@@ -11,7 +11,7 @@ export default function BlogIndex() {
             Practical guides on browser-based PDF editing, privacy, and document workflows.
           </p>
         </div>
-        <Link to="/edit-pdf" className="rounded-lg px-4 py-2 text-sm font-medium border">
+        <Link to="/edit-pdf" className="rounded-lg border px-4 py-2 text-sm font-medium">
           Try Edit PDF
         </Link>
       </div>
