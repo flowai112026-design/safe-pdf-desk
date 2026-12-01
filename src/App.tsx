@@ -27,9 +27,9 @@ const App = () => (
           <Route path="/guides/:slug" element={<Guides />} />
           <Route path="/blog" element={<BlogIndex />} />
           <Route path="/blog/:slug" element={<BlogPostPage />} />
-          <Route path="/edit-pdf" element={<EditPdf />} />
+          <Route path="/free-pdf-editor" element={<EditPdf />} />
           {tools
-            .filter((t) => t.path !== "/edit-pdf")
+            .filter((t) => t.path !== "/free-pdf-editor")
             .map((t) => (
               <Route
                 key={t.path}

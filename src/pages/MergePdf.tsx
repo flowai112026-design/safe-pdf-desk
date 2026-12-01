@@ -1,11 +1,11 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { PDFDocument } from "pdf-lib";
 import { ArrowDown, ArrowUp, Download, LoaderCircle, Plus, ShieldCheck } from "lucide-react";
 import { FileDropzone } from "@/components/FileDropzone";
 import { ToolLayout } from "@/components/ToolLayout";
 import { toolContent } from "@/config/site";
 
-const content=toolContent["/merge-pdf"];
+const content=toolContent["/free-merge-pdf"];
 const guideSections=[
 {heading:"What does merging PDF files do?",body:"Merging combines two or more PDF documents into one continuous file. Instead of sending several attachments or asking a reader to open documents one by one, you can create a single, organized PDF that is easier to share, archive, print, or review. The pages from each source file are placed into the output in the sequence you choose. This makes a merge tool useful for combining signed forms with supporting documents, collecting class notes, assembling a report from separate chapters, or putting scanned pages back together. SafePDFDesk keeps this simple: select PDFs, arrange their order, and create one new document."},
 {heading:"How to merge PDFs with SafePDFDesk",body:"Start by adding at least two PDF files using the file picker or by dragging them into the drop area. The filenames and file sizes appear in a list so you can confirm what you selected. Use the up and down controls to set the order: the first file in the list becomes the first set of pages in your merged document, followed by the next file and so on. If a file was added by mistake, remove it from the list and continue. When the order is right, select Merge PDFs. Your browser reads each file, copies its pages into a new PDF, and prepares a download named merged-safepdfdesk.pdf. Large documents can take a moment depending on your device and the number of pages. Keep this tab open until the download begins."},

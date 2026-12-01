@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { Check, Download, Highlighter, ImagePlus, LoaderCircle, MousePointer2, AlignLeft, AlignCenter, AlignRight, Move, Pen, RotateCcw, Square, Trash2, Type, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -38,7 +38,7 @@ const colorValue = (hex: string) => rgb(parseInt(hex.slice(1, 3), 16) / 255, par
 const safeWinAnsiText = (value: string) => value.replace(/[^\x20-\x7E\n\r\t]/g, "?");
 
 export default function EditPdf() {
-  const data = toolContent["/edit-pdf"];
+  const data = toolContent["/free-pdf-editor"];
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState(0);
   const [page, setPage] = useState(1);
@@ -75,12 +75,12 @@ export default function EditPdf() {
     meta.setAttribute("content", data.meta);
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement("link"); canonical.setAttribute("rel", "canonical"); document.head.appendChild(canonical); }
-    canonical.setAttribute("href", "https://safepdfdesk.com/edit-pdf");
+    canonical.setAttribute("href", "https://safepdfdesk.com/free-pdf-editor");
     const script = document.createElement("script");
     script.type = "application/ld+json";
     script.dataset.editPdf = "true";
     script.textContent = JSON.stringify([
-      { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "SafePDFDesk Free Online PDF Editor", applicationCategory: "UtilitiesApplication", operatingSystem: "Any modern browser", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, description: data.meta, url: "https://safepdfdesk.com/edit-pdf" },
+      { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "SafePDFDesk Free Online PDF Editor", applicationCategory: "UtilitiesApplication", operatingSystem: "Any modern browser", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, description: data.meta, url: "https://safepdfdesk.com/free-pdf-editor" },
       { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(f => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) },
     ]);
     document.head.appendChild(script);

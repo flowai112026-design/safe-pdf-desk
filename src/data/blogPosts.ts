@@ -20,7 +20,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "2027",
     readTime: "8 min read",
     ctaLabel: "Open Free Edit PDF Tool",
-    ctaHref: "/edit-pdf",
+    ctaHref: "/free-pdf-editor",
     staticHtmlPath: "/blog/best-free-pdf-tools-2027/index.html"
   }
 ];
