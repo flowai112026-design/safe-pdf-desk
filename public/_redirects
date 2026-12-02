@@ -1,4 +1,5 @@
-﻿/pdf-editor /free-pdf-editor 301
+﻿/assets/* /assets/:splat 404
+/pdf-editor /free-pdf-editor 301
 /edit-pdf /free-pdf-editor 301
 /compress-pdf /free-compress-pdf 301
 /merge-pdf /free-merge-pdf 301
