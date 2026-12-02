@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib";
 import JSZip from "jszip";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, LoaderCircle, Move, RotateCcw, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, LoaderCircle, Move, RotateCcw, Trash2, Undo2, X } from "lucide-react";
 import { ToolLayout } from "@/components/ToolLayout";
 import { FileDropzone } from "@/components/FileDropzone";
 import { toolContent } from "@/config/site";
@@ -25,13 +25,13 @@ const commonFaq=(name:string)=>[
 {question:"Is there a file size limit?",answer:"There is no fixed upload limit because files are not uploaded. Practical limits depend on your device memory, browser, and document complexity."},
 ];
 export default function ToolPage({path}:PageProps){
- const data=toolContent[path];const imageTool=path==="/free-jpg-to-pdf";const [files,setFiles]=useState<File[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [done,setDone]=useState(false);const [range,setRange]=useState("");const [pages,setPages]=useState(0);const [compressed,setCompressed]=useState<number|null>(null);const [level,setLevel]=useState("recommended");const [pageSize,setPageSize]=useState("fit");const [orientation,setOrientation]=useState("portrait");const [position,setPosition]=useState("bottom-center");const [numberFormat,setNumberFormat]=useState("plain");const [watermark,setWatermark]=useState("CONFIDENTIAL");const [opacity,setOpacity]=useState(.25);const [fontSize,setFontSize]=useState(32);const [angle,setAngle]=useState(-45);const [rotateAll,setRotateAll]=useState(false);const [rotateBy,setRotateBy]=useState(90);const [signMode,setSignMode]=useState("draw");const [signature,setSignature]=useState("");const [signPage,setSignPage]=useState(1);const [signPosition,setSignPosition]=useState("bottom-right");const [color,setColor]=useState("#000000");const canvas=useRef<HTMLCanvasElement>(null);const drawing=useRef(false);const [rotations,setRotations]=useState<Record<number,number>>({});const [deleted,setDeleted]=useState<number[]>([]);const [order,setOrder]=useState<number[]>([]);
- const [signPreviewUrl,setSignPreviewUrl]=useState("");const [signPreviewSize,setSignPreviewSize]=useState({w:612,h:792});const [drawnSigUrl,setDrawnSigUrl]=useState("");const [sigBox,setSigBox]=useState<SigBox>({x:0.62,y:0.84,w:0.30,h:0.09});
+ const data=toolContent[path];const imageTool=path==="/free-jpg-to-pdf";const [files,setFiles]=useState<File[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [done,setDone]=useState(false);const [range,setRange]=useState("");const [pages,setPages]=useState(0);const [compressed,setCompressed]=useState<number|null>(null);const [level,setLevel]=useState("recommended");const [pageSize,setPageSize]=useState("fit");const [orientation,setOrientation]=useState("portrait");const [position,setPosition]=useState("bottom-center");const [numberFormat,setNumberFormat]=useState("plain");const [watermark,setWatermark]=useState("CONFIDENTIAL");const [opacity,setOpacity]=useState(.25);const [fontSize,setFontSize]=useState(32);const [angle,setAngle]=useState(-45);const [rotateAll,setRotateAll]=useState(false);const [rotateBy,setRotateBy]=useState(90);const [signMode,setSignMode]=useState("draw");const [signature,setSignature]=useState("");const [signPage,setSignPage]=useState(1);const [signPosition,setSignPosition]=useState("bottom-right");const [color,setColor]=useState("#000000");const canvas=useRef<HTMLCanvasElement>(null);const drawing=useRef(false);const strokeHistory=useRef<ImageData[]>([]);const [strokeCount,setStrokeCount]=useState(0);const [rotations,setRotations]=useState<Record<number,number>>({});const [deleted,setDeleted]=useState<number[]>([]);const [order,setOrder]=useState<number[]>([]);
+ const [signPreviewUrl,setSignPreviewUrl]=useState("");const [signPreviewSize,setSignPreviewSize]=useState({w:612,h:792});const [drawnSigUrl,setDrawnSigUrl]=useState("");const [sigBox,setSigBox]=useState<SigBox>({x:0.62,y:0.84,w:0.30,h:0.09});const [showSigOverlay,setShowSigOverlay]=useState(true);
  const previewWrapRef=useRef<HTMLDivElement>(null);
  const dragState=useRef<{mode:"move"|"resize";startX:number;startY:number;orig:SigBox}|null>(null);
  const pdfFile=files[0];const canProcess=files.length>0&&(!["/free-merge-pdf"].includes(path)||files.length>1);
  const content=useMemo(()=>makeGuide(data.title),[data.title]);
- const updateFiles=(next:File[])=>{setFiles(next);setError("");setDone(false);setCompressed(null);setPages(0);setDeleted([]);setRotations({});setOrder([]);setRange("");setSignPage(1);setSignPreviewUrl("");if(next[0]&&!imageTool){next[0].arrayBuffer().then(b=>pdfjsLib.getDocument({data:b}).promise.then(doc=>{setPages(doc.numPages);setRange(`1-${doc.numPages}`)}).catch(()=>{}))}};
+ const updateFiles=(next:File[])=>{setFiles(next);setError("");setDone(false);setCompressed(null);setPages(0);setDeleted([]);setRotations({});setOrder([]);setRange("");setSignPage(1);setSignPreviewUrl("");setShowSigOverlay(true);if(next[0]&&!imageTool){next[0].arrayBuffer().then(b=>pdfjsLib.getDocument({data:b}).promise.then(doc=>{setPages(doc.numPages);setRange(`1-${doc.numPages}`)}).catch(()=>{}))}};
  const move=(i:number,dir:number)=>{const next=[...files];const j=i+dir;if(j<0||j>=next.length)return;[next[i],next[j]]=[next[j],next[i]];setFiles(next)};
  const renderPage=async(file:File,n:number,scale=1.5)=>{const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const page=await doc.getPage(n);const vp=page.getViewport({scale});const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await page.render({canvas:c,canvasContext:c.getContext("2d")!,viewport:vp}).promise;return c};
 
@@ -49,6 +49,7 @@ export default function ToolPage({path}:PageProps){
 
  const applyPresetPosition=(pos:string)=>{
   setSignPosition(pos);
+  setShowSigOverlay(true);
   setSigBox(prev=>{
    const w=prev.w,h=prev.h;
    if(pos==="bottom-left")return{x:0.06,y:Math.max(0.04,0.94-h),w,h};
@@ -101,6 +102,34 @@ export default function ToolPage({path}:PageProps){
   return c.toDataURL("image/png");
  };
 
+ const clearDrawnSignature=()=>{
+  const c=canvas.current;
+  if(c)c.getContext("2d")?.clearRect(0,0,600,180);
+  strokeHistory.current=[];
+  setStrokeCount(0);
+  setDrawnSigUrl("");
+ };
+
+ const undoDrawnStroke=()=>{
+  const c=canvas.current;
+  if(!c)return;
+  const ctx=c.getContext("2d")!;
+  const prev=strokeHistory.current.pop();
+  if(prev){
+   ctx.putImageData(prev,0,0);
+   setStrokeCount(strokeHistory.current.length);
+   setDrawnSigUrl(strokeHistory.current.length>0?c.toDataURL("image/png"):"");
+  }else{
+   clearDrawnSignature();
+  }
+ };
+
+ const clearAllSignature=()=>{
+  clearDrawnSignature();
+  setSignature("");
+  setShowSigOverlay(false);
+ };
+
  const download=async()=>{setError("");setBusy(true);setDone(false);try{
  if(path==="/free-merge-pdf"){const out=await PDFDocument.create();for(const f of files){const doc=await PDFDocument.load(await f.arrayBuffer());for(const p of await out.copyPages(doc,doc.getPageIndices()))out.addPage(p)}saveBlob(new Blob([await out.save()],{type:"application/pdf"}),"merged.pdf")}
  else if(path==="/free-split-pdf"){const doc=await PDFDocument.load(await pdfFile.arrayBuffer());const indices=range.split(",").flatMap(part=>{const [a,b]=part.trim().split("-").map(Number);return Array.from({length:Math.max(0,(b||a)-a+1)},(_,i)=>a+i-1)});if(indices.some(i=>i<0||i>=doc.getPageCount())||!indices.length)throw new Error("Enter a valid page range within the document.");const out=await PDFDocument.create();for(const p of await out.copyPages(doc,indices))out.addPage(p);saveBlob(new Blob([await out.save()],{type:"application/pdf"}),"split-pages.pdf")}
@@ -126,12 +155,24 @@ export default function ToolPage({path}:PageProps){
  }
  setDone(true);
  }catch(e){setError(e instanceof Error?e.message:"Processing failed. Check the selected file and settings, then try again.")}finally{setBusy(false)}};
- const reset=()=>{updateFiles([]);setDone(false);setError("");setSignature("");setDrawnSigUrl("");setCompressed(null)};
+ const reset=()=>{updateFiles([]);setDone(false);setError("");setSignature("");clearDrawnSignature();setCompressed(null)};
  const movePage=(i:number,delta:number)=>{const current=order.length?order:Array.from({length:pages},(_,k)=>k);const j=i+delta;if(j<0||j>=current.length)return;[current[i],current[j]]=[current[j],current[i]];setOrder([...current])};
- const drawStart=(e:React.PointerEvent<HTMLCanvasElement>)=>{drawing.current=true;const c=canvas.current!;const r=c.getBoundingClientRect();const ctx=c.getContext("2d")!;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);c.setPointerCapture(e.pointerId)};
+ const drawStart=(e:React.PointerEvent<HTMLCanvasElement>)=>{
+  drawing.current=true;
+  setShowSigOverlay(true);
+  const c=canvas.current!;
+  const r=c.getBoundingClientRect();
+  const ctx=c.getContext("2d")!;
+  strokeHistory.current.push(ctx.getImageData(0,0,c.width,c.height));
+  setStrokeCount(strokeHistory.current.length);
+  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();
+  ctx.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);
+  c.setPointerCapture(e.pointerId);
+ };
  const drawMove=(e:React.PointerEvent<HTMLCanvasElement>)=>{if(!drawing.current)return;const c=canvas.current!;const r=c.getBoundingClientRect();const ctx=c.getContext("2d")!;ctx.lineTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);ctx.stroke()};
  const drawEnd=()=>{if(!drawing.current)return;drawing.current=false;if(canvas.current)setDrawnSigUrl(canvas.current.toDataURL("image/png"))};
  const activeSigPreview=signMode==="draw"?drawnSigUrl:(signature?renderTypedSignaturePng(signature,color):"");
+ const hasSignature=signMode==="draw"?Boolean(drawnSigUrl):Boolean(signature.trim());
  const workspace=<>
  {imageTool?<ImageUpload files={files} setFiles={updateFiles}/>:<FileDropzone files={files} onFilesChange={updateFiles} multiple={path==="/free-merge-pdf"} />}
  {files.length>0&&!imageTool&&<div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>{pages?`${pages} pages · `:""}{files.map(f=>size(f.size)).join(" + ")}</span><span className="font-semibold text-emerald-700">Processed on this device</span></div>}
@@ -155,8 +196,16 @@ export default function ToolPage({path}:PageProps){
 
   {signMode==="draw"?<div>
    <canvas ref={canvas} width={600} height={180} onPointerDown={drawStart} onPointerMove={drawMove} onPointerUp={drawEnd} onPointerLeave={drawEnd} className="h-32 w-full touch-none rounded-xl border border-slate-300 bg-white"/>
-   <button type="button" onClick={()=>{canvas.current?.getContext("2d")?.clearRect(0,0,600,180);setDrawnSigUrl("")}} className="mt-1.5 text-sm text-blue-700 hover:underline">Clear signature</button>
-  </div>:<input value={signature} onChange={e=>setSignature(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2.5" placeholder="Type your signature"/>}
+   <div className="mt-2 flex flex-wrap items-center gap-3">
+    <button type="button" disabled={strokeCount===0} onClick={undoDrawnStroke} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"><Undo2 size={13}/> Undo</button>
+    <button type="button" disabled={strokeCount===0&&!drawnSigUrl} onClick={clearDrawnSignature} className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-40"><Trash2 size={13}/> Clear signature</button>
+   </div>
+  </div>:<div>
+   <input value={signature} onChange={e=>{setSignature(e.target.value);setShowSigOverlay(true)}} className="w-full rounded-xl border border-slate-300 px-3 py-2.5" placeholder="Type your signature"/>
+   <div className="mt-2 flex items-center gap-3">
+    <button type="button" disabled={!signature} onClick={()=>setSignature("")} className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-40"><Trash2 size={13}/> Clear signature</button>
+   </div>
+  </div>}
 
   <div className="grid gap-3 sm:grid-cols-2">
    <label className="text-sm">Page
@@ -178,6 +227,7 @@ export default function ToolPage({path}:PageProps){
    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700"><Move size={14} className="text-blue-600"/> Drag or resize your signature anywhere on the page</span>
     <div className="flex items-center gap-1.5">
+     {!showSigOverlay&&<button type="button" onClick={()=>setShowSigOverlay(true)} className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100">+ Show signature box</button>}
      <button type="button" disabled={signPage<=1} onClick={()=>setSignPage(p=>Math.max(1,p-1))} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40"><ChevronLeft size={14}/> Prev</button>
      <span className="px-2 text-xs font-semibold text-slate-700">Page {signPage} of {pages}</span>
      <button type="button" disabled={signPage>=pages} onClick={()=>setSignPage(p=>Math.min(pages,p+1))} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40">Next <ChevronRight size={14}/></button>
@@ -187,7 +237,7 @@ export default function ToolPage({path}:PageProps){
    <div className="flex justify-center overflow-hidden rounded-xl border border-slate-300 bg-slate-200/70 p-2 sm:p-4">
     <div ref={previewWrapRef} className="relative select-none shadow-md bg-white" style={{aspectRatio:`${signPreviewSize.w} / ${signPreviewSize.h}`,width:"100%",maxWidth:"540px"}}>
      {signPreviewUrl?<img src={signPreviewUrl} alt={`PDF page ${signPage} preview`} draggable={false} className="block h-full w-full pointer-events-none"/>:<div className="flex h-96 items-center justify-center text-xs text-slate-400">Rendering page preview…</div>}
-     <div
+     {showSigOverlay&&<div
       onPointerDown={e=>startBoxDrag(e,"move")}
       onPointerMove={moveBoxDrag}
       onPointerUp={endBoxDrag}
@@ -195,6 +245,13 @@ export default function ToolPage({path}:PageProps){
       style={{left:`${sigBox.x*100}%`,top:`${sigBox.y*100}%`,width:`${sigBox.w*100}%`,height:`${sigBox.h*100}%`}}
       className="group absolute cursor-move touch-none rounded border-2 border-dashed border-blue-600 bg-blue-500/10 hover:bg-blue-500/15"
      >
+      <button
+       type="button"
+       onPointerDown={e=>e.stopPropagation()}
+       onClick={clearAllSignature}
+       title="Delete signature"
+       className="absolute -top-2.5 -right-2.5 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-red-600 text-white shadow hover:bg-red-700"
+      ><X size={11}/></button>
       {activeSigPreview?<img src={activeSigPreview} alt="Signature placement preview" draggable={false} className="h-full w-full object-contain pointer-events-none"/>:<span className="flex h-full w-full items-center justify-center text-[11px] font-semibold text-blue-700">Signature here</span>}
       <div
        onPointerDown={e=>startBoxDrag(e,"resize")}
@@ -204,7 +261,7 @@ export default function ToolPage({path}:PageProps){
        title="Drag to resize"
        className="absolute -bottom-2 -right-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-blue-600 shadow"
       />
-     </div>
+     </div>}
     </div>
    </div>
   </div>}
@@ -213,7 +270,7 @@ export default function ToolPage({path}:PageProps){
  {path==="/free-pdf-to-jpg"&&<button type="button" onClick={async()=>{setBusy(true);try{for(let i=1;i<=pages;i++){const c=await renderPage(pdfFile,i,2);const b=await new Promise<Blob>(r=>c.toBlob(x=>r(x!),"image/jpeg",.92));saveBlob(b,`page-${i}.jpg`)}setDone(true)}catch{setError("Unable to render this PDF.")}finally{setBusy(false)}}} className="rounded-xl border border-blue-200 px-4 py-2.5 font-semibold text-blue-700">Download pages individually</button>}
  </div>}
  {error&&<p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
- {files.length>0&&!done&&<button type="button" disabled={!canProcess||busy||(path==="/free-sign-pdf"&&signMode==="type"&&!signature)||(path==="/free-watermark-pdf"&&!watermark)} onClick={download} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:bg-slate-300">{busy?<><LoaderCircle size={18} className="animate-spin"/> Processing locally…</>:<><Download size={18}/> {path==="/free-merge-pdf"?"Merge PDFs":`Process ${data.title}`}</>}</button>}
+ {files.length>0&&!done&&<button type="button" disabled={!canProcess||busy||(path==="/free-sign-pdf"&&!hasSignature)||(path==="/free-watermark-pdf"&&!watermark)} onClick={download} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:bg-slate-300">{busy?<><LoaderCircle size={18} className="animate-spin"/> Processing locally…</>:<><Download size={18}/> {path==="/free-merge-pdf"?"Merge PDFs":`Process ${data.title}`}</>}</button>}
  {done&&<div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4"><span className="text-sm font-semibold text-emerald-800">Your file was created and downloaded.</span><button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-700"><RotateCcw size={15}/> Process another file</button></div>}
  {compressed!==null&&!done&&<p className="mt-3 text-sm text-slate-600">Original: {size(pdfFile.size)} · Compressed: {size(compressed)} ({Math.round((1-compressed/pdfFile.size)*100)}% saved)</p>}
  </>;
@@ -224,4 +281,3 @@ function ImageUpload({files,setFiles}:{files:File[];setFiles:(f:File[])=>void}){
 export { PageThumbnail };
 import React from "react";
 export function SignatureDraw(){return null}
-
