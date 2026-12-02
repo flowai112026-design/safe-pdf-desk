@@ -2177,12 +2177,7 @@ export default function App() {
               title="Return to SafePDFDesk Home"
               className="flex items-center gap-2 group cursor-pointer focus:outline-none"
             >
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-600 to-indigo-500 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <span className="font-bold text-sm sm:text-[15px] tracking-tight whitespace-nowrap group-hover:text-indigo-500 transition-colors">
-                SafePDFDesk
-              </span>
+              <img src="/favicon.svg?v=20261130" alt="" className="h-7 w-7 rounded-lg group-hover:scale-105 transition-transform" />`n              <span className="font-extrabold text-sm sm:text-[15px] tracking-tight whitespace-nowrap">SAFE <span className="text-blue-600">PDF</span> DESK</span>
             </a>
             <span
               className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
