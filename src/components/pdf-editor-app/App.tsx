@@ -2172,19 +2172,16 @@ export default function App() {
                 setEditingTextId(null);
                 setActiveTool('select');
                 setZoom(1.0);
-                if (window.location.pathname !== '/') {
-                  window.history.pushState({}, '', '/');
-                }
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.location.href = '/';
               }}
-              title="Return to Safe PDF Editor Home"
+              title="Return to SafePDFDesk Home"
               className="flex items-center gap-2 group cursor-pointer focus:outline-none"
             >
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-600 to-indigo-500 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <span className="font-bold text-sm sm:text-[15px] tracking-tight whitespace-nowrap group-hover:text-indigo-500 transition-colors">
-                Safe PDF Editor
+                SafePDFDesk
               </span>
             </a>
             <span
