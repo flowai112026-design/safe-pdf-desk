@@ -1,4 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
+
+export const SMARTLINK_URL = 'https://araplhn.org/4/e785265f54bcdc6dcd163c061bf5fec8';
 
 interface AdsterraBannerProps {
   adKey: string;
@@ -95,14 +98,31 @@ export function ResponsiveLeaderboard({ className = '' }: { className?: string }
   );
 }
 
+export function CompactBanner468({ className = '' }: { className?: string }) {
+  return (
+    <div className={`hidden sm:flex w-full justify-center my-4 ${className}`}>
+      <AdsterraBanner
+        adKey="7e6757a1d871e87d2528d52fd170bf5a"
+        width={468}
+        height={60}
+      />
+    </div>
+  );
+}
+
 export function SidebarSkyscraper({ className = '' }: { className?: string }) {
   return (
-    <aside className={`hidden xl:flex flex-col items-center shrink-0 w-[160px] ${className}`}>
-      <div className="sticky top-24">
+    <aside className={`hidden xl:flex flex-col items-center gap-6 shrink-0 w-[160px] ${className}`}>
+      <div className="sticky top-24 flex flex-col items-center gap-6">
         <AdsterraBanner
           adKey="5acfb60c50108d9d7f58a83dcca57926"
           width={160}
           height={600}
+        />
+        <AdsterraBanner
+          adKey="9f3588db283b55441498c31747156753"
+          width={160}
+          height={300}
         />
       </div>
     </aside>
@@ -118,5 +138,54 @@ export function MediumRectangleAd({ className = '' }: { className?: string }) {
         height={250}
       />
     </div>
+  );
+}
+
+export function NativeBannerAd({ className = '' }: { className?: string }) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+
+    wrapper.innerHTML = '';
+
+    const container = document.createElement('div');
+    container.id = 'container-d60bae48047730b9cc03758043545a4b';
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.setAttribute('fetchpriority', 'high');
+    script.setAttribute('data-cfasync', 'false');
+    script.src = 'https://bauval.org/21/d60bae48047730b9cc03758043545a4b';
+
+    wrapper.appendChild(container);
+    wrapper.appendChild(script);
+  }, []);
+
+  return (
+    <div className={`mx-auto my-6 w-full max-w-5xl px-4 ${className}`}>
+      <div ref={wrapperRef} />
+    </div>
+  );
+}
+
+export function SmartlinkButton({
+  label = 'Sponsored Offer',
+  className = '',
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <a
+      href={SMARTLINK_URL}
+      target="_blank"
+      rel="nofollow noopener noreferrer sponsored"
+      className={`inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-5 py-3 text-sm font-semibold text-amber-900 shadow-sm transition hover:bg-amber-100 ${className}`}
+    >
+      <span>{label}</span>
+      <ExternalLink size={15} />
+    </a>
   );
 }

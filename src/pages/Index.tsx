@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ShieldCheck, Zap, Infinity, LockKeyhole, FileDown, Files, Scissors, Image, Images, GalleryHorizontal, RotateCw, ListOrdered, Stamp, FileSignature, FilePenLine } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { ResponsiveLeaderboard, SidebarSkyscraper, MediumRectangleAd } from "@/components/AdsterraAds";
+import { ResponsiveLeaderboard, SidebarSkyscraper, MediumRectangleAd, CompactBanner468, NativeBannerAd, SmartlinkButton } from "@/components/AdsterraAds";
 import { tools, site } from "@/config/site";
 
 const iconByName:Record<string,typeof FilePenLine>={FilePenLine,FileDown,Files,Scissors,Image,Images,GalleryHorizontal,RotateCw,ListOrdered,Stamp,FileSignature};
@@ -20,8 +20,9 @@ export default function Index(){
     <div className="mx-auto flex max-w-[1640px] justify-center gap-4 px-2 lg:px-4">
       <SidebarSkyscraper className="pt-8"/>
       <main className="min-w-0 flex-1">
+        <CompactBanner468 className="mt-4 mb-0"/>
         <section className="overflow-hidden border-b border-slate-100 bg-white">
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:py-24">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:py-16 lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:py-20">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
                 <ShieldCheck size={15}/>{site.promise}
@@ -32,9 +33,12 @@ export default function Index(){
               <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
                 Free, private PDF tools with no upload limits and no waiting. Edit documents, add notes, or manage pages; files stay on your device from start to finish.
               </p>
-              <Link to="/free-pdf-editor" className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-md shadow-blue-200 hover:bg-blue-700">
-                Try Edit PDF <ArrowRight size={18}/>
-              </Link>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link to="/free-pdf-editor" className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-md shadow-blue-200 hover:bg-blue-700">
+                  Try Edit PDF <ArrowRight size={18}/>
+                </Link>
+                <SmartlinkButton label="Featured Partner Tool"/>
+              </div>
               <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
                 <span className="flex items-center gap-1.5"><LockKeyhole size={14} className="text-emerald-600"/>Private by design</span>
                 <span className="flex items-center gap-1.5"><Zap size={14} className="text-blue-600"/>Free browser tools</span>
@@ -105,6 +109,7 @@ export default function Index(){
           </div>
         </section>
 
+        <NativeBannerAd/>
         <MediumRectangleAd/>
 
         <section className="bg-slate-900 py-16 text-white lg:py-20">

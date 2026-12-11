@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { Header, PrivacyBadge } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { ResponsiveLeaderboard, SidebarSkyscraper, MediumRectangleAd } from "@/components/AdsterraAds";
+import { ResponsiveLeaderboard, SidebarSkyscraper, MediumRectangleAd, NativeBannerAd, CompactBanner468, SmartlinkButton } from "@/components/AdsterraAds";
 import { site } from "@/config/site";
 
 type Props={title:string;seoTitle?:string;metaDescription:string;h1:string;subtitle:string;children:React.ReactNode;guideSections?:{heading:string;body:string}[];faqs?:{question:string;answer:string}[]};
@@ -32,7 +32,12 @@ export function ToolLayout({title,seoTitle,metaDescription,h1,subtitle,children,
       <PrivacyBadge/>
      </div>
      {children}
+     <div className="mt-5 flex justify-center">
+      <SmartlinkButton label="Recommended PDF Utility"/>
+     </div>
     </section>
+    <CompactBanner468/>
+    <NativeBannerAd/>
     <MediumRectangleAd/>
     {guideSections.length>0&&<article className="prose prose-slate mt-12 max-w-none prose-headings:tracking-tight prose-a:text-blue-700"><p className="text-xs font-bold uppercase tracking-[.14em] text-blue-700">The SafePDFDesk guide</p>{guideSections.map((s,i)=><section key={i}><h2>{s.heading}</h2><p>{s.body}</p></section>)}</article>}
     {faqs.length>0&&<section className="mt-14"><p className="text-xs font-bold uppercase tracking-[.14em] text-blue-700">Common questions</p><h2 className="mt-2 text-2xl font-bold text-slate-900">Frequently asked questions</h2><Accordion type="single" collapsible className="mt-5">{faqs.map((f,i)=><AccordionItem key={i} value={`item-${i}`}><AccordionTrigger className="text-left font-semibold text-slate-800">{f.question}</AccordionTrigger><AccordionContent className="leading-7 text-slate-600">{f.answer}</AccordionContent></AccordionItem>)}</Accordion></section>}
